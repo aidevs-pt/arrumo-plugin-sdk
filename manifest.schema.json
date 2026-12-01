@@ -29,7 +29,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ]
     },
     "id": {
@@ -608,6 +609,102 @@
                         "description": "Window length in minutes."
                       }
                     }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "connect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "skills",
+            "mcp"
+          ],
+          "description": "How Arrumo connects this agent to itself when the user asks: it copies the Arrumo skill into the agent's skills folder and registers Arrumo's MCP server through the agent's own CLI (cli.executable). Arrumo only changes or removes a skill folder or server entry that it wrote.",
+          "properties": {
+            "skills": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "home",
+                "directory"
+              ],
+              "description": "The user-level skills folder: directory inside the folder homeEnv names (absolute paths only), or else home inside the user's home folder. Arrumo writes its skill to arrumo/SKILL.md there.",
+              "properties": {
+                "homeEnv": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]{1,64}$"
+                },
+                "home": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+                },
+                "directory": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+                }
+              }
+            },
+            "mcp": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "add",
+                "remove",
+                "get"
+              ],
+              "description": "Arguments for the agent CLI. {name} is the server name and {program} the absolute path of arrumo-workspaces; add registers a stdio server that runs {program} mcp for every project, get exits with 0 and prints {program} when the server is registered, and remove unregisters it.",
+              "properties": {
+                "add": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "allOf": [
+                    {
+                      "contains": {
+                        "const": "{name}"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "{program}"
+                      }
+                    }
+                  ]
+                },
+                "remove": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "contains": {
+                    "const": "{name}"
+                  }
+                },
+                "get": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "contains": {
+                    "const": "{name}"
                   }
                 }
               }
@@ -1631,7 +1728,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1661,7 +1759,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1709,7 +1808,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1758,7 +1858,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1793,7 +1894,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1849,7 +1951,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1888,7 +1991,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -1947,7 +2051,8 @@
               14,
               15,
               16,
-              17
+              17,
+              18
             ]
           }
         }
@@ -2089,6 +2194,27 @@
         "properties": {
           "schemaVersion": {
             "minimum": 17
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agentProvider": {
+            "required": [
+              "connect"
+            ]
+          }
+        },
+        "required": [
+          "agentProvider"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "minimum": 18
           }
         }
       }

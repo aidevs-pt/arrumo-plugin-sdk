@@ -192,6 +192,37 @@ class PackagePluginTest(unittest.TestCase):
         with self.assertRaises(Exception):
             build_package(self.source, [])
 
+    def test_agent_connect_needs_schema_eighteen_and_safe_arguments(self):
+        from jsonschema import ValidationError
+
+        manifest = {
+            "schemaVersion": 18, "id": "example-agent", "name": "Example agent",
+            "description": "An agent provider.",
+            "capabilities": {"agents": {"name": "Agent", "description": "Runs editing stages."}},
+            "agentProvider": {"label": "Example", "setupUrl": "https://example.com/setup",
+                              "cli": {"executable": "example", "authStatusArgs": ["auth", "status"]},
+                              "connect": {
+                                  "skills": {"homeEnv": "EXAMPLE_HOME", "home": ".example", "directory": "skills"},
+                                  "mcp": {"add": ["mcp", "add", "{name}", "--", "{program}", "mcp"],
+                                          "remove": ["mcp", "remove", "{name}"],
+                                          "get": ["mcp", "get", "{name}"]}}},
+        }
+        (self.source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        build_package(self.source, [])
+        for change in (
+            lambda m: m.update(schemaVersion=17),
+            lambda m: m["agentProvider"]["connect"]["skills"].update(directory="../skills"),
+            lambda m: m["agentProvider"]["connect"]["skills"].update(home="/etc"),
+            lambda m: m["agentProvider"]["connect"]["mcp"].update(add=["mcp", "add", "{name}"]),
+            lambda m: m["agentProvider"]["connect"]["mcp"].update(remove=["mcp", "remove"]),
+            lambda m: m["agentProvider"]["connect"].pop("mcp"),
+        ):
+            broken = json.loads(json.dumps(manifest))
+            change(broken)
+            (self.source / "manifest.json").write_text(json.dumps(broken), encoding="utf-8")
+            with self.subTest(broken=broken), self.assertRaises(ValidationError):
+                build_package(self.source, [])
+
     def test_image_input_needs_schema_thirteen(self):
         manifest = {
             "schemaVersion": 13, "id": "example-agent", "name": "Example agent",

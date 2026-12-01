@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-2337B4"></a>
-  <img alt="Manifest schema 16" src="https://img.shields.io/badge/manifest%20schema-16-111">
+  <img alt="Manifest schema 18" src="https://img.shields.io/badge/manifest%20schema-18-111">
   <a href="https://www.aidevs.pt/tools/arrumo/docs/developer/sdk"><img alt="Docs in English, Spanish and Portuguese" src="https://img.shields.io/badge/docs-EN%20%C2%B7%20ES%20%C2%B7%20PT-2337B4"></a>
 </p>
 
@@ -40,7 +40,7 @@ The JSON schemas in this repository are the source of truth. [Arrumo Docs](https
 | [Packages and code](https://www.aidevs.pt/tools/arrumo/docs/developer/sdk/packages) | ZIP rules, WebAssembly backends, frontend panels, workspace context, reviewed files | [`tools/package_plugin.py`](tools/package_plugin.py), [`wit/plugin.wit`](wit/plugin.wit) |
 | [Actions and hooks](https://www.aidevs.pt/tools/arrumo/docs/developer/sdk/actions) | Actions, their forms and placements, event hooks | [`examples/actions`](examples/actions) |
 | [Provider adapters](https://www.aidevs.pt/tools/arrumo/docs/developer/sdk/adapters) | Transcription, speech, music and sound effects, voice changing and isolation, dubbing, image, video, usage and subtitle translation | [`transcription`](transcription.schema.json), [`speech-synthesis`](speech-synthesis.schema.json), [`audio-generation`](audio-generation.schema.json), [`audio-transform`](audio-transform.schema.json), [`dubbing`](dubbing.schema.json), [`image-generation`](image-generation.schema.json), [`video-generation`](video-generation.schema.json), [`usage`](usage.schema.json) |
-| [Agent providers](https://www.aidevs.pt/tools/arrumo/docs/developer/sdk/agents) | Status checks, structured runs, images, plan usage, follow-up messages | [`manifest.schema.json`](manifest.schema.json) |
+| [Agent providers](https://www.aidevs.pt/tools/arrumo/docs/developer/sdk/agents) | Status checks, structured runs, images, plan usage, follow-up messages, connecting the agent to Arrumo | [`manifest.schema.json`](manifest.schema.json) |
 | [Motion renderers](https://www.aidevs.pt/tools/arrumo/docs/developer/sdk/motion) | Motion results and artifacts, the Linux renderer sandbox, the SDK worker | [`motion-result`](motion-result.schema.json), [`motion-artifacts`](motion-artifacts.schema.json), [`tools/run_motion_package.py`](tools/run_motion_package.py) |
 
 ## Contributing

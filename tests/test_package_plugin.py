@@ -223,6 +223,44 @@ class PackagePluginTest(unittest.TestCase):
             with self.subTest(broken=broken), self.assertRaises(ValidationError):
                 build_package(self.source, [])
 
+    def test_agent_failure_messages_need_schema_nineteen_and_an_error_pointer(self):
+        from jsonschema import ValidationError
+
+        manifest = {
+            "schemaVersion": 19, "id": "example-agent", "name": "Example agent",
+            "description": "An agent provider.",
+            "capabilities": {"agents": {"name": "Agent", "description": "Runs editing stages."}},
+            "agentProvider": {"label": "Example", "setupUrl": "https://example.com/setup",
+                              "cli": {"executable": "example", "authStatusArgs": ["auth", "status"],
+                                      "structuredRun": {
+                                          "args": ["--print", "--schema", "{schema}"],
+                                          "result": {"source": "stdoutLastLine", "pointer": "/structured_output",
+                                                     "errorPointer": "/is_error", "errorMessagePointer": "/result",
+                                                     "creatorErrors": [{"contains": "Not logged in",
+                                                                        "reason": "signedOut"}]}}}},
+        }
+        (self.source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        build_package(self.source, [])
+
+        def result(m):
+            return m["agentProvider"]["cli"]["structuredRun"]["result"]
+
+        for change in (
+            lambda m: m.update(schemaVersion=18),
+            lambda m: result(m).pop("errorPointer"),
+            lambda m: result(m).pop("errorMessagePointer"),
+            lambda m: result(m).update(errorMessagePointer="result"),
+            lambda m: result(m).update(source="outputFile"),
+            lambda m: result(m)["creatorErrors"][0].update(contains="no"),
+            lambda m: result(m)["creatorErrors"][0].update(contains="line\nbreak"),
+            lambda m: result(m)["creatorErrors"][0].update(reason="bug"),
+        ):
+            broken = json.loads(json.dumps(manifest))
+            change(broken)
+            (self.source / "manifest.json").write_text(json.dumps(broken), encoding="utf-8")
+            with self.subTest(broken=broken), self.assertRaises(ValidationError):
+                build_package(self.source, [])
+
     def test_image_input_needs_schema_thirteen(self):
         manifest = {
             "schemaVersion": 13, "id": "example-agent", "name": "Example agent",

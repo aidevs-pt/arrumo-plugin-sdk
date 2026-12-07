@@ -30,7 +30,8 @@
         15,
         16,
         17,
-        18
+        18,
+        19
       ]
     },
     "id": {
@@ -267,8 +268,70 @@
                       "pattern": "^(/[^/]+)+$",
                       "maxLength": 128,
                       "description": "JSON Pointer to a boolean that is true when the agent reports failure."
+                    },
+                    "errorMessagePointer": {
+                      "type": "string",
+                      "pattern": "^(/[^/]+)+$",
+                      "maxLength": 128,
+                      "description": "Schema 19: JSON Pointer to the agent's own message, read only when errorPointer is true. Needs errorPointer, and a document on standard output."
+                    },
+                    "creatorErrors": {
+                      "type": "array",
+                      "maxItems": 16,
+                      "description": "Schema 19: messages that mean the creator can fix the failure. When the agent's message contains one (ignoring case), the run tells the creator what to do instead of reporting a failure.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "contains",
+                          "reason"
+                        ],
+                        "properties": {
+                          "contains": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 200,
+                            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                          },
+                          "reason": {
+                            "enum": [
+                              "signedOut",
+                              "usageLimit",
+                              "offline"
+                            ],
+                            "description": "signedOut: sign the agent in. usageLimit: wait for the agent's usage to reset. offline: check the connection."
+                          }
+                        }
+                      }
                     }
-                  }
+                  },
+                  "dependentRequired": {
+                    "errorMessagePointer": [
+                      "errorPointer"
+                    ],
+                    "creatorErrors": [
+                      "errorMessagePointer"
+                    ]
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "required": [
+                          "errorMessagePointer"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "source": {
+                            "enum": [
+                              "stdout",
+                              "stdoutLastLine"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 },
                 "ephemeralArgs": {
                   "type": "array",
@@ -1729,7 +1792,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -1760,7 +1824,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -1809,7 +1874,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -1859,7 +1925,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -1895,7 +1962,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -1952,7 +2020,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -1992,7 +2061,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -2052,7 +2122,8 @@
               15,
               16,
               17,
-              18
+              18,
+              19
             ]
           }
         }
@@ -2215,6 +2286,90 @@
         "properties": {
           "schemaVersion": {
             "minimum": 18
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agentProvider": {
+            "properties": {
+              "cli": {
+                "properties": {
+                  "structuredRun": {
+                    "properties": {
+                      "result": {
+                        "required": [
+                          "errorMessagePointer"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "result"
+                    ]
+                  }
+                },
+                "required": [
+                  "structuredRun"
+                ]
+              }
+            },
+            "required": [
+              "cli"
+            ]
+          }
+        },
+        "required": [
+          "agentProvider"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "minimum": 19
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agentProvider": {
+            "properties": {
+              "cli": {
+                "properties": {
+                  "structuredRun": {
+                    "properties": {
+                      "result": {
+                        "required": [
+                          "creatorErrors"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "result"
+                    ]
+                  }
+                },
+                "required": [
+                  "structuredRun"
+                ]
+              }
+            },
+            "required": [
+              "cli"
+            ]
+          }
+        },
+        "required": [
+          "agentProvider"
+        ]
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "minimum": 19
           }
         }
       }

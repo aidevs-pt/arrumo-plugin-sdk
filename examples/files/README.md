@@ -32,5 +32,5 @@ The first call answers `{"built":true,"n":100,"prime":541}` and the second `"bui
 - It is a cache. A call that takes it over its size, or over 4,096 files and folders, is
   stopped and **the whole folder is emptied**. So handle one case: a file is missing, make
   it again. What must last belongs in the [store](../store).
-- A call holds at most 64 files open.
+- Count on 16 files in use at a time. Close what you no longer need.
 - It is removed with the plugin, and kept while the plugin is off.

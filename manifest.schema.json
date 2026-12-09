@@ -32,7 +32,8 @@
         17,
         18,
         19,
-        20
+        20,
+        21
       ]
     },
     "id": {
@@ -1404,7 +1405,7 @@
             "sandbox": {
               "type": "object",
               "additionalProperties": false,
-              "description": "Schema 20: what the backend asks of the sandbox beyond the defaults. Every key is optional. A value over a maximum is refused, never lowered.",
+              "description": "Schema 20: what the backend asks of the sandbox beyond the defaults. Every key is optional. A value over a maximum is refused, never lowered. `files` and `limits.scratchMiB` need schema 21.",
               "properties": {
                 "limits": {
                   "type": "object",
@@ -1422,6 +1423,12 @@
                       "minimum": 1,
                       "maximum": 60,
                       "description": "The backend's own time. Time it waits for the app is not counted."
+                    },
+                    "scratchMiB": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1024,
+                      "description": "Schema 21: what the folder of `files` may keep, 64 without it. A call that takes the folder over this, or over 4,096 entries, is stopped and the folder is emptied."
                     }
                   }
                 },
@@ -1429,7 +1436,29 @@
                   "type": "object",
                   "additionalProperties": false,
                   "description": "Lets the backend import arrumo:plugin/store@0.2.0: a small key-value store of its own, one per workspace and one for the whole app."
+                },
+                "files": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Schema 21: gives the backend a folder of its own as its current folder, through WASI 0.2 file calls: one for each workspace and one for the whole app. Build the backend for wasm32-wasip2. Nothing else of the computer is reachable, and a backend that imports sockets does not start."
                 }
+              },
+              "if": {
+                "required": [
+                  "limits"
+                ],
+                "properties": {
+                  "limits": {
+                    "required": [
+                      "scratchMiB"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "files"
+                ]
               }
             }
           }
@@ -1826,7 +1855,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -1859,7 +1889,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -1910,7 +1941,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -1962,7 +1994,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -2000,7 +2033,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -2059,7 +2093,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -2101,7 +2136,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -2163,7 +2199,8 @@
               17,
               18,
               19,
-              20
+              20,
+              21
             ]
           }
         }
@@ -2438,6 +2475,78 @@
         "properties": {
           "schemaVersion": {
             "minimum": 20
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "required": [
+                  "backend"
+                ],
+                "properties": {
+                  "backend": {
+                    "required": [
+                      "sandbox"
+                    ],
+                    "properties": {
+                      "sandbox": {
+                        "required": [
+                          "files"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "required": [
+                  "backend"
+                ],
+                "properties": {
+                  "backend": {
+                    "required": [
+                      "sandbox"
+                    ],
+                    "properties": {
+                      "sandbox": {
+                        "required": [
+                          "limits"
+                        ],
+                        "properties": {
+                          "limits": {
+                            "required": [
+                              "scratchMiB"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "minimum": 21
           }
         }
       }

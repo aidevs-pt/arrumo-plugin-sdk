@@ -9,6 +9,9 @@
 //   the earlier one.
 // - What a host offers is decided by the manifest's schema version and what the manifest
 //   declares, never by this file alone.
+//
+// Files have no interface here. A backend that declares `code.backend.sandbox.files` is built
+// for WASI 0.2 (wasm32-wasip2) and uses that system's file calls: see examples/files.
 package arrumo:plugin@0.2.0;
 
 /// A small key-value store that belongs to the plugin: one for each workspace, and one for

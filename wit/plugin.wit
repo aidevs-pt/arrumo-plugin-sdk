@@ -1,10 +1,58 @@
-package arrumo:plugin@0.1.0;
+// How this package changes:
+//
+// - An interface or a function that was published never changes. That includes its errors:
+//   an enum cannot gain a case.
+// - New interfaces and new functions arrive as a patch version (0.2.1, 0.2.2). A backend built
+//   from any 0.2 text runs on every host that offers what it imports: hosts match interface
+//   names within 0.2, whatever the patch.
+// - A change to something published is a new minor version (0.3.0), and hosts keep offering
+//   the earlier one.
+// - What a host offers is decided by the manifest's schema version and what the manifest
+//   declares, never by this file alone.
+package arrumo:plugin@0.2.0;
+
+/// A small key-value store that belongs to the plugin: one for each workspace, and one for
+/// calls made for the whole app. Needs `code.backend.sandbox.store` in the manifest.
+///
+/// A call sees the store as it was when the call began. Its changes are kept only if the call
+/// answers: a call that fails or is stopped changes nothing. When two calls run at once, each
+/// key keeps the value of the call that finished last.
+interface store {
+    enum store-error {
+        /// A key is 1 to 128 bytes of visible ASCII.
+        key-invalid,
+        /// A value is at most 64 KiB.
+        value-too-large,
+        /// A store holds at most 256 keys and 1 MiB of keys and values.
+        full,
+    }
+
+    /// The value kept under a key, if there is one.
+    get: func(key: string) -> option<list<u8>>;
+
+    /// Keeps a value under a key, in place of any earlier one.
+    set: func(key: string, value: list<u8>) -> result<_, store-error>;
+
+    /// Forgets a key. A key that is not there is not an error.
+    delete: func(key: string);
+
+    /// The keys that begin with a prefix, in order. An empty prefix gives every key.
+    keys: func(prefix: string) -> list<string>;
+}
 
 world plugin {
     export invoke: func(input: string) -> string;
 }
 
 world workspace-plugin {
+    import read-workspace-context: func() -> string;
+    export invoke: func(input: string) -> string;
+}
+
+/// A backend whose manifest declares `code.backend.sandbox`. The host links only the imports
+/// the manifest declares, and a component that imports anything else does not start.
+world sandboxed-plugin {
+    import store;
     import read-workspace-context: func() -> string;
     export invoke: func(input: string) -> string;
 }

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 20,
+  "id": "store-counter",
+  "name": "Store Counter",
+  "description": "Counts how often each name was sent to it, in a store of its own.",
+  "capabilities": {
+    "count": {
+      "name": "Count",
+      "description": "Remember how many times a name was counted."
+    }
+  },
+  "code": {
+    "backend": {
+      "component": "counter.wasm",
+      "sandbox": {
+        "limits": {
+          "memoryMiB": 16,
+          "seconds": 5
+        },
+        "store": {}
+      }
+    }
+  }
+}

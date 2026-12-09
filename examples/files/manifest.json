@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 21,
+  "id": "prime-table",
+  "name": "Prime Table",
+  "description": "Answers the n-th prime from a table it builds once and keeps in a folder of its own.",
+  "capabilities": {
+    "prime": {
+      "name": "Prime",
+      "description": "Find the n-th prime number."
+    }
+  },
+  "code": {
+    "backend": {
+      "component": "primes.wasm",
+      "sandbox": {
+        "limits": {
+          "scratchMiB": 1
+        },
+        "files": {}
+      }
+    }
+  }
+}

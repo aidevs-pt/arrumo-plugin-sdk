@@ -257,12 +257,51 @@ class PackagePluginTest(unittest.TestCase):
             lambda m: sandbox(m)["limits"].update(fuel=1),
             lambda m: sandbox(m).update(store={"reason": "why"}),
             lambda m: sandbox(m).update(files={}),
+            lambda m: sandbox(m)["limits"].update(scratchMiB=8),
         ):
             broken = json.loads(json.dumps(manifest))
             change(broken)
             (self.source / "manifest.json").write_text(json.dumps(broken), encoding="utf-8")
             with self.subTest(broken=broken), self.assertRaises(ValidationError):
                 build_package(self.source, ["counter.wasm"])
+
+    def test_files_need_schema_twenty_one_and_a_size_within_the_maximum(self):
+        from jsonschema import ValidationError
+
+        manifest = json.loads(Path("examples/files/manifest.json").read_text(encoding="utf-8"))
+        (self.source / "primes.wasm").write_bytes(b"fixture")
+        (self.source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        build_package(self.source, ["primes.wasm"])
+
+        def sandbox(m):
+            return m["code"]["backend"]["sandbox"]
+
+        for change in (
+            lambda m: sandbox(m).pop("limits"),
+            lambda m: sandbox(m)["limits"].update(scratchMiB=1024, memoryMiB=64, seconds=30),
+            lambda m: sandbox(m).update(store={}),
+        ):
+            allowed = json.loads(json.dumps(manifest))
+            change(allowed)
+            (self.source / "manifest.json").write_text(json.dumps(allowed), encoding="utf-8")
+            with self.subTest(allowed=sandbox(allowed)):
+                build_package(self.source, ["primes.wasm"])
+
+        for change in (
+            lambda m: m.update(schemaVersion=20),
+            # A size for a folder the backend did not ask for.
+            lambda m: sandbox(m).pop("files"),
+            lambda m: sandbox(m)["limits"].update(scratchMiB=0),
+            lambda m: sandbox(m)["limits"].update(scratchMiB=1025),
+            lambda m: sandbox(m)["limits"].update(scratchMiB=1.5),
+            lambda m: sandbox(m).update(files={"folder": "elsewhere"}),
+            lambda m: sandbox(m).update(network={}),
+        ):
+            broken = json.loads(json.dumps(manifest))
+            change(broken)
+            (self.source / "manifest.json").write_text(json.dumps(broken), encoding="utf-8")
+            with self.subTest(broken=broken), self.assertRaises(ValidationError):
+                build_package(self.source, ["primes.wasm"])
 
     def test_agent_failure_messages_need_schema_nineteen_and_an_error_pointer(self):
         from jsonschema import ValidationError

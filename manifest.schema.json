@@ -31,7 +31,8 @@
         16,
         17,
         18,
-        19
+        19,
+        20
       ]
     },
     "id": {
@@ -1399,6 +1400,37 @@
               "items": {
                 "const": "workspace-context-read"
               }
+            },
+            "sandbox": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Schema 20: what the backend asks of the sandbox beyond the defaults. Every key is optional. A value over a maximum is refused, never lowered.",
+              "properties": {
+                "limits": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "description": "Limits for one call. Without them a call gets 16 MiB and 5 seconds. A backend that declares a sandbox is bounded by these and has no work budget.",
+                  "properties": {
+                    "memoryMiB": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 256
+                    },
+                    "seconds": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60,
+                      "description": "The backend's own time. Time it waits for the app is not counted."
+                    }
+                  }
+                },
+                "store": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Lets the backend import arrumo:plugin/store@0.2.0: a small key-value store of its own, one per workspace and one for the whole app."
+                }
+              }
             }
           }
         },
@@ -1793,7 +1825,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -1825,7 +1858,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -1875,7 +1909,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -1926,7 +1961,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -1963,7 +1999,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -2021,7 +2058,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -2062,7 +2100,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -2123,7 +2162,8 @@
               16,
               17,
               18,
-              19
+              19,
+              20
             ]
           }
         }
@@ -2370,6 +2410,34 @@
         "properties": {
           "schemaVersion": {
             "minimum": 19
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "required": [
+              "backend"
+            ],
+            "properties": {
+              "backend": {
+                "required": [
+                  "sandbox"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "minimum": 20
           }
         }
       }

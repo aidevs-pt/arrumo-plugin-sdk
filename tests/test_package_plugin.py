@@ -223,6 +223,47 @@ class PackagePluginTest(unittest.TestCase):
             with self.subTest(broken=broken), self.assertRaises(ValidationError):
                 build_package(self.source, [])
 
+    def test_a_sandbox_needs_schema_twenty_and_stays_within_the_maximums(self):
+        from jsonschema import ValidationError
+
+        manifest = json.loads(Path("examples/store/manifest.json").read_text(encoding="utf-8"))
+        (self.source / "counter.wasm").write_bytes(b"fixture")
+        (self.source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        build_package(self.source, ["counter.wasm"])
+
+        def sandbox(m):
+            return m["code"]["backend"]["sandbox"]
+
+        for change in (
+            lambda m: sandbox(m).pop("limits"),
+            lambda m: sandbox(m).pop("store"),
+            lambda m: sandbox(m)["limits"].pop("seconds"),
+            lambda m: sandbox(m)["limits"].update(memoryMiB=256, seconds=60),
+            lambda m: m["code"]["backend"].update(sandbox={}),
+        ):
+            allowed = json.loads(json.dumps(manifest))
+            change(allowed)
+            (self.source / "manifest.json").write_text(json.dumps(allowed), encoding="utf-8")
+            with self.subTest(allowed=sandbox(allowed)):
+                build_package(self.source, ["counter.wasm"])
+
+        for change in (
+            lambda m: m.update(schemaVersion=19),
+            lambda m: sandbox(m)["limits"].update(memoryMiB=257),
+            lambda m: sandbox(m)["limits"].update(memoryMiB=0),
+            lambda m: sandbox(m)["limits"].update(seconds=61),
+            lambda m: sandbox(m)["limits"].update(seconds=1.5),
+            lambda m: sandbox(m).update(limits={}),
+            lambda m: sandbox(m)["limits"].update(fuel=1),
+            lambda m: sandbox(m).update(store={"reason": "why"}),
+            lambda m: sandbox(m).update(files={}),
+        ):
+            broken = json.loads(json.dumps(manifest))
+            change(broken)
+            (self.source / "manifest.json").write_text(json.dumps(broken), encoding="utf-8")
+            with self.subTest(broken=broken), self.assertRaises(ValidationError):
+                build_package(self.source, ["counter.wasm"])
+
     def test_agent_failure_messages_need_schema_nineteen_and_an_error_pointer(self):
         from jsonschema import ValidationError
 

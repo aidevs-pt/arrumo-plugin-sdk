@@ -27,3 +27,16 @@ jobs:
           name: arrumo-motion-worker-linux
           path: dist/
           if-no-files-found: error
+  # The guest bindings are generated from wit/plugin.wit when the example compiles, so a change
+  # to the interface that the example does not follow fails here.
+  example-guest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup target add wasm32-unknown-unknown
+      - working-directory: examples/store
+        run: |
+          cargo fmt --check
+          cargo build --locked --release --target wasm32-unknown-unknown
